@@ -1,0 +1,250 @@
+{
+  "topic_id": "REN-03",
+  "project_title": "Cloud Cover Interference & Irradiance Attenuation Analysis in Grid-Tied Solar PV Telemetry",
+  "dataset_source": "Kaggle Solar Power Generation Data (Plant 1 Generation & Weather Sensor Telemetry)",
+  "execution_time_ms": 2808.28,
+  "merge_meta": {
+    "raw_gen_rows": 68778,
+    "raw_weather_rows": 3182,
+    "timestamp_parse_failures": 0,
+    "numeric_conversion_failures": 0,
+    "merged_rows": 68774
+  },
+  "filter_log": {
+    "inverter_id": "1BY6WEcLGh8j5v7",
+    "date_range": "2020-05-15 to 2020-05-28",
+    "daylight_window": "06:00 to 18:00",
+    "rows_after_inverter": 3154,
+    "rows_after_date_range": 1262,
+    "rows_after_daylight_filter": 697
+  },
+  "clean_log": {
+    "rows_before_cleaning": 697,
+    "duplicates_removed": 0,
+    "missing_rows_removed": 0,
+    "invalid_negative_removed": 0,
+    "final_clean_rows": 697,
+    "outliers": {
+      "AC_POWER": {
+        "q1": 186.325,
+        "q3": 829.2125,
+        "iqr": 642.8875,
+        "lower_bound": -778.0063,
+        "upper_bound": 1793.5438,
+        "flagged_count": 0
+      },
+      "IRRADIATION": {
+        "q1": 0.1537,
+        "q3": 0.6824,
+        "iqr": 0.5287,
+        "lower_bound": -0.6394,
+        "upper_bound": 1.4755,
+        "flagged_count": 0
+      },
+      "THERMAL_DELTA_C": {
+        "q1": 3.3834,
+        "q3": 20.4822,
+        "iqr": 17.0988,
+        "lower_bound": -22.2648,
+        "upper_bound": 46.1304,
+        "flagged_count": 0
+      }
+    }
+  },
+  "analytics": {
+    "ddof_convention": "Sample statistics (ddof=1)",
+    "skewness_definition": "Adjusted Fisher-Pearson standardized moment coefficient (G1)",
+    "variables": {
+      "AC_POWER": {
+        "count": 697,
+        "unit": "kW",
+        "mean": 543.6536,
+        "median": 550.8286,
+        "std_sample": 367.926,
+        "var_sample": 135369.5657,
+        "skewness_g1": 0.0866,
+        "min": 0.0,
+        "max": 1300.1714,
+        "range": 1300.1714,
+        "iqr": 642.8875
+      },
+      "IRRADIATION": {
+        "count": 697,
+        "unit": "kW/m2",
+        "mean": 0.4403,
+        "median": 0.4387,
+        "std_sample": 0.3038,
+        "var_sample": 0.0923,
+        "skewness_g1": 0.1603,
+        "min": 0.0,
+        "max": 1.1123,
+        "range": 1.1123,
+        "iqr": 0.5287
+      },
+      "THERMAL_DELTA_C": {
+        "count": 697,
+        "unit": "deg C",
+        "mean": 12.5847,
+        "median": 13.2816,
+        "std_sample": 9.7125,
+        "var_sample": 94.3324,
+        "skewness_g1": 0.0369,
+        "min": -3.1828,
+        "max": 34.4161,
+        "range": 37.5988,
+        "iqr": 17.0988
+      }
+    },
+    "correlations": {
+      "AC_POWER_vs_IRRADIATION_pearson_r": 0.98,
+      "AC_POWER_vs_THERMAL_DELTA_pearson_r": 0.9565
+    },
+    "group_comparison": {
+      "Clear-Sky (>= 0.50 kW/m2)": {
+        "n": 308,
+        "ac_power_mean_kw": 889.6033,
+        "ac_power_median_kw": 880.5643,
+        "ac_power_std_kw": 184.3702,
+        "irradiance_mean_kwm2": 0.7328,
+        "thermal_delta_mean_c": 21.6022
+      },
+      "Cloud-Attenuated (< 0.50 kW/m2)": {
+        "n": 389,
+        "ac_power_mean_kw": 269.7396,
+        "ac_power_median_kw": 238.5375,
+        "ac_power_std_kw": 213.7872,
+        "irradiance_mean_kwm2": 0.2087,
+        "thermal_delta_mean_c": 5.445
+      }
+    }
+  },
+  "visualizations": {
+    "static_1": "static_1_scatter.png",
+    "static_2": "static_2_boxplot.png",
+    "static_3": "static_3_histogram.png",
+    "anim_1": "anim_1_daily_profile.html",
+    "anim_2": "anim_2_cumulative_scatter.html"
+  },
+  "preview_rows": [
+    {
+      "DATE_TIME": "2020-05-15 06:00",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.0058869571866666665,
+      "AC_POWER": 3.585714286,
+      "AMBIENT_TEMPERATURE": 24.088446066666666,
+      "MODULE_TEMPERATURE": 22.206756600000002,
+      "THERMAL_DELTA_C": -1.8816894666666641,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 06:15",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.02228160746666667,
+      "AC_POWER": 26.8625,
+      "AMBIENT_TEMPERATURE": 24.01163526666667,
+      "MODULE_TEMPERATURE": 22.35345866666667,
+      "THERMAL_DELTA_C": -1.6581766000000009,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 06:30",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.049409723866666665,
+      "AC_POWER": 60.68571429,
+      "AMBIENT_TEMPERATURE": 23.976731266666665,
+      "MODULE_TEMPERATURE": 22.893282,
+      "THERMAL_DELTA_C": -1.0834492666666655,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 06:45",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.0953944536,
+      "AC_POWER": 119.275,
+      "AMBIENT_TEMPERATURE": 24.21899,
+      "MODULE_TEMPERATURE": 24.442443933333333,
+      "THERMAL_DELTA_C": 0.22345393333333163,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 07:00",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.1419404433333333,
+      "AC_POWER": 170.0142857,
+      "AMBIENT_TEMPERATURE": 24.537398399999997,
+      "MODULE_TEMPERATURE": 27.185652866666665,
+      "THERMAL_DELTA_C": 2.6482544666666676,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 07:15",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.15471267571428568,
+      "AC_POWER": 181.9375,
+      "AMBIENT_TEMPERATURE": 24.815959499999998,
+      "MODULE_TEMPERATURE": 28.888477857142853,
+      "THERMAL_DELTA_C": 4.0725183571428545,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 07:30",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.14879915333333332,
+      "AC_POWER": 180.5857143,
+      "AMBIENT_TEMPERATURE": 24.988789866666668,
+      "MODULE_TEMPERATURE": 29.6056438,
+      "THERMAL_DELTA_C": 4.616853933333331,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 07:45",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.1447934189333333,
+      "AC_POWER": 184.0625,
+      "AMBIENT_TEMPERATURE": 25.21618033333333,
+      "MODULE_TEMPERATURE": 29.547110933333336,
+      "THERMAL_DELTA_C": 4.330930600000006,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 08:00",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.20163862133333332,
+      "AC_POWER": 318.6714286,
+      "AMBIENT_TEMPERATURE": 25.41951306666667,
+      "MODULE_TEMPERATURE": 31.41254473333333,
+      "THERMAL_DELTA_C": 5.99303166666666,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 08:15",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.3457076533333333,
+      "AC_POWER": 384.8375,
+      "AMBIENT_TEMPERATURE": 25.959082133333332,
+      "MODULE_TEMPERATURE": 35.5287108,
+      "THERMAL_DELTA_C": 9.569628666666667,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 08:30",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.40534857266666663,
+      "AC_POWER": 424.1285714,
+      "AMBIENT_TEMPERATURE": 26.430782066666666,
+      "MODULE_TEMPERATURE": 40.3180586,
+      "THERMAL_DELTA_C": 13.887276533333335,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    },
+    {
+      "DATE_TIME": "2020-05-15 08:45",
+      "SOURCE_KEY": "1BY6WEcLGh8j5v7",
+      "IRRADIATION": 0.3124267953333333,
+      "AC_POWER": 417.7875,
+      "AMBIENT_TEMPERATURE": 26.8318298,
+      "MODULE_TEMPERATURE": 39.08195373333332,
+      "THERMAL_DELTA_C": 12.25012393333332,
+      "SKY_REGIME": "Cloud-Attenuated (< 0.50 kW/m2)"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Methodology & Dataset{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Methodology, Dataset Provenance &amp; IEEE Paper Alignment (REN-03)</h2>
+    <p>
+        <strong>Dataset Source &amp; License:</strong> Kaggle <em>Solar Power Generation Data</em> (Plant 1 Generation &amp; Weather Sensor Telemetry, open public dataset). Synchronized 15-minute inverter telemetry and pyranometer/temperature sensor logs are joined on <code>DATE_TIME</code>.
+    </p>
+    <ul>
+        <li><strong>Unique Subset Filter:</strong> Inverter <code>1BY6WEcLGh8j5v7</code>, dates <code>2020-05-15</code> through <code>2020-05-28</code>, active daylight hours <code>06:00–18:00</code>.</li>
+        <li><strong>Cloud Cover Proxy Justification:</strong> Because raw sky-camera cloud fraction (%) is absent from Plant 1 weather telemetry, cloud-attenuated conditions are operationalized via measured pyranometer irradiance (<code>IRRADIATION &lt; 0.50 kW/m&sup2;</code>) alongside module-to-ambient thermal differential (<code>&Delta;T = T_module - T_ambient</code>).</li>
+        <li><strong>Statistical Conventions:</strong> All descriptive statistics, adjusted Fisher-Pearson skewness (G1), IQR outlier bounds, and Pearson correlation coefficients are computed via NumPy using sample degrees of freedom (<code>ddof=1</code>).</li>
+        <li><strong>Scope &amp; Limitations:</strong> Findings quantify statistical association and regime differences within the 14-day single-inverter subset; direct causal attribution to specific cloud genera requires co-located sky-imaging or ceilometer telemetry.</li>
+    </ul>
+</div>
+{% endblock %}

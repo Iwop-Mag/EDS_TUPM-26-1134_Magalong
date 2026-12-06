@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="card">
+    <span class="topic-badge" style="color:#b45309; background:#fef3c7;">{{ topic_id }} &bull; PILLAR 4: RENEWABLE ENERGY SYSTEMS</span>
+    <h2 style="margin-top:0.75rem;">Cloud Cover Interference &amp; Irradiance Attenuation Analysis in Grid-Tied Solar PV Telemetry</h2>
+    <p>
+        <strong>Engineering Problem:</strong> Transient cloud cover introduces rapid irradiance drops and module thermal differentials that destabilize inverter AC power output in grid-connected photovoltaic (PV) plants.
+    </p>
+    <p>
+        <strong>Application Purpose:</strong> This Flask web application extends Laboratory Activity 10 with persistent user authentication, protected research routes, and a reproducible NumPy/Pandas analytics pipeline evaluating synchronized solar generation and meteorological sensor telemetry.
+    </p>
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:1.25rem 0;">
+    <div class="grid-3">
+        <div class="kpi-box">
+            <div class="kpi-label">Researcher</div>
+            <div class="kpi-value" style="font-size:1.15rem;">{{ student_name }}</div>
+            <small>{{ id_number }} &bull; {{ section }}</small>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">Target Subsystem</div>
+            <div class="kpi-value" style="font-size:1.15rem;">Inverter 1BY6WEcLGh8j5v7</div>
+            <small>14-Day Daylight Window (06:00–18:00)</small>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">Comparison Regimes</div>
+            <div class="kpi-value" style="font-size:1.15rem;">Clear-Sky vs. Attenuated</div>
+            <small>0.50 kW/m&sup2; Irradiance Cutoff</small>
+        </div>
+    </div>
+    <div style="margin-top:1.5rem;">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn">Open Research Dashboard &rarr;</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn">Sign In to Access Research Dashboard &rarr;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

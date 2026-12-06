@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}REN-03 Research Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard">
+    <header class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <span class="topic-badge">{{ summary.topic_id if summary else 'REN-03' }}</span>
+            <h2>{{ summary.project_title if summary else 'REN-03 Solar PV Analytics Dashboard' }}</h2>
+            <small>Source: {{ summary.dataset_source if summary else 'Kaggle Solar Power Generation Data' }}</small>
+        </div>
+        <form class="dashboard-hero-action" method="POST" action="{{ url_for('run_analysis') }}">
+            {{ run_form.hidden_tag() }}
+            <button type="submit" class="btn">&#9881; Refresh / Run Pipeline</button>
+        </form>
+    </header>
+
+    {% if summary %}
+    <section class="dashboard-kpis" aria-label="Key performance indicators">
+        <article class="kpi-box">
+            <div class="kpi-label">Selected Inverter &amp; Window</div>
+            <div class="kpi-value kpi-value-compact">{{ summary.filter_log.inverter_id }}</div>
+            <small>{{ summary.filter_log.date_range }} ({{ summary.filter_log.daylight_window }})</small>
+        </article>
+        <article class="kpi-box">
+            <div class="kpi-label">Final Cleaned Observations</div>
+            <div class="kpi-value">{{ summary.clean_log.final_clean_rows }}</div>
+            <small>Merged: {{ summary.merge_meta.merged_rows }} &rarr; Daylight Subset: {{ summary.filter_log.rows_after_daylight_filter }}</small>
+        </article>
+        <article class="kpi-box">
+            <div class="kpi-label">Pearson Correlation (Power vs. Irradiance)</div>
+            <div class="kpi-value">r = {{ summary.analytics.correlations.AC_POWER_vs_IRRADIATION_pearson_r }}</div>
+            <small>Power vs. Thermal &Delta;T: r = {{ summary.analytics.correlations.AC_POWER_vs_THERMAL_DELTA_pearson_r }}</small>
+        </article>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>1. Data Standardization, Cleaning &amp; IQR Outlier Audit</h3>
+        </header>
+        <p class="section-description">
+            <strong>Cleaning Summary:</strong> Raw Generation Rows = {{ summary.merge_meta.raw_gen_rows }},
+            Raw Weather Rows = {{ summary.merge_meta.raw_weather_rows }},
+            Timestamp Parse Failures = {{ summary.merge_meta.timestamp_parse_failures }},
+            Numeric Conversion Failures = {{ summary.merge_meta.numeric_conversion_failures }},
+            Duplicates Removed = {{ summary.clean_log.duplicates_removed }},
+            Missing Rows Dropped = {{ summary.clean_log.missing_rows_removed }},
+            Invalid Negatives Removed = {{ summary.clean_log.invalid_negative_removed }}.
+            IQR outliers are <strong>flagged and retained</strong> as genuine transient irradiance/thermal events rather than sensor faults.
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Q1</th>
+                        <th>Q3</th>
+                        <th>IQR</th>
+                        <th>Lower Bound</th>
+                        <th>Upper Bound</th>
+                        <th>Flagged Outliers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for var_name, o in summary.clean_log.outliers.items() %}
+                    <tr>
+                        <td><strong>{{ var_name }}</strong></td>
+                        <td>{{ o.q1 }}</td>
+                        <td>{{ o.q3 }}</td>
+                        <td>{{ o.iqr }}</td>
+                        <td>{{ o.lower_bound }}</td>
+                        <td>{{ o.upper_bound }}</td>
+                        <td>{{ o.flagged_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>2. Descriptive &amp; Distribution Statistics ({{ summary.analytics.ddof_convention }})</h3>
+        </header>
+        <p class="section-description">
+            <strong>Skewness Definition:</strong> {{ summary.analytics.skewness_definition }}.
+            <strong>Engineering Finding:</strong> AC Power exhibits strong positive linear coupling with solar irradiance (r = {{ summary.analytics.correlations.AC_POWER_vs_IRRADIATION_pearson_r }}), while positive skewness reflects frequent low-irradiance morning, evening, and cloud-attenuated intervals pulling the mean below upper clear-sky peaks.
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Unit</th>
+                        <th>Count (n)</th>
+                        <th>Mean</th>
+                        <th>Median</th>
+                        <th>Sample Std Dev</th>
+                        <th>Sample Variance</th>
+                        <th>Skewness (G1)</th>
+                        <th>Range</th>
+                        <th>IQR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for var_name, s in summary.analytics.variables.items() %}
+                    <tr>
+                        <td><strong>{{ var_name }}</strong></td>
+                        <td>{{ s.unit }}</td>
+                        <td>{{ s.count }}</td>
+                        <td>{{ s.mean }}</td>
+                        <td>{{ s.median }}</td>
+                        <td>{{ s.std_sample }}</td>
+                        <td>{{ s.var_sample }}</td>
+                        <td>{{ s.skewness_g1 }}</td>
+                        <td>{{ s.range }}</td>
+                        <td>{{ s.iqr }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>3. Comparison Group Analysis: Clear-Sky vs. Cloud-Attenuated Regimes</h3>
+        </header>
+        <p class="section-description">
+            <strong>Engineering Finding:</strong> Partitioning daylight observations at the 0.50 kW/m&sup2; irradiance threshold isolates high-irradiance clear-sky operation from cloud-attenuated operation, quantifying both mean AC output attenuation and reduced module-to-ambient thermal heating (&Delta;T).
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sky Regime Group</th>
+                        <th>Sample Size (n)</th>
+                        <th>Mean AC Power (kW)</th>
+                        <th>Median AC Power (kW)</th>
+                        <th>AC Power Std Dev (kW)</th>
+                        <th>Mean Irradiance (kW/m&sup2;)</th>
+                        <th>Mean Thermal &Delta;T (&deg;C)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grp_name, g in summary.analytics.group_comparison.items() %}
+                    <tr>
+                        <td><strong>{{ grp_name }}</strong></td>
+                        <td>{{ g.n }}</td>
+                        <td>{{ g.ac_power_mean_kw }}</td>
+                        <td>{{ g.ac_power_median_kw }}</td>
+                        <td>{{ g.ac_power_std_kw }}</td>
+                        <td>{{ g.irradiance_mean_kwm2 }}</td>
+                        <td>{{ g.thermal_delta_mean_c }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>4. Static Engineering Visualizations</h3>
+        </header>
+        <div class="grid-2 visualization-grid">
+            <article class="visual-card">
+                <h4>Graph 1: AC Power vs. Solar Irradiance Scatter</h4>
+                <img class="plot-img" src="{{ url_for('protected_output', kind='static', filename=summary.visualizations.static_1) }}" alt="Scatter Plot">
+                <p class="visual-caption">Illustrates linear photovoltaic conversion across irradiance levels (kW vs. kW/m&sup2;) and separates cloud-attenuated points below 0.50 kW/m&sup2; from clear-sky operation.</p>
+            </article>
+            <article class="visual-card">
+                <h4>Graph 2: AC Power Boxplot Across Sky Regimes</h4>
+                <img class="plot-img" src="{{ url_for('protected_output', kind='static', filename=summary.visualizations.static_2) }}" alt="Boxplot">
+                <p class="visual-caption">Compares median AC output, interquartile spread, and dispersion between cloud-attenuated and clear-sky operating groups.</p>
+            </article>
+        </div>
+        <article class="visual-card visualization-feature">
+            <h4>Graph 3: Daylight Solar Irradiance Histogram</h4>
+            <img class="plot-img" src="{{ url_for('protected_output', kind='static', filename=summary.visualizations.static_3) }}" alt="Histogram">
+            <p class="visual-caption">Displays frequency distribution across 15-minute daylight intervals (06:00–18:00), highlighting the proportion of intervals falling below the 0.50 kW/m&sup2; cutoff.</p>
+        </article>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>5. Playable Interactive Data Animations</h3>
+        </header>
+        <div class="grid-2 visualization-grid">
+            <article class="visual-card animation-card">
+                <h4>Animation 1: Diurnal AC Power Profile Progression</h4>
+                <p class="visual-caption"><strong>Frame Variable:</strong> Calendar Date (2020-05-15 to 2020-05-28). Reveals intra-day cloud transient dips interrupting bell-shaped solar generation curves.</p>
+                <iframe class="anim-frame" src="{{ url_for('protected_output', kind='animations', filename=summary.visualizations.anim_1) }}" title="Diurnal Power Animation"></iframe>
+            </article>
+            <article class="visual-card animation-card">
+                <h4>Animation 2: Cumulative Power–Irradiance &amp; Thermal &Delta;T Reveal</h4>
+                <p class="visual-caption"><strong>Frame Variable:</strong> Cumulative Date Window. Shows how multi-day observations accumulate along the PV conversion curve while module thermal differential (&Delta;T in &deg;C) rises with irradiance.</p>
+                <iframe class="anim-frame" src="{{ url_for('protected_output', kind='animations', filename=summary.visualizations.anim_2) }}" title="Cumulative Scatter Animation"></iframe>
+            </article>
+        </div>
+    </section>
+
+    <section class="card dashboard-section">
+        <header class="section-heading">
+            <h3>6. Cleaned Dataset Preview (First 12 Rows of Filtered Subset)</h3>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Inverter</th>
+                        <th>Irradiance (kW/m&sup2;)</th>
+                        <th>AC Power (kW)</th>
+                        <th>Ambient (&deg;C)</th>
+                        <th>Module (&deg;C)</th>
+                        <th>Thermal &Delta;T (&deg;C)</th>
+                        <th>Sky Regime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in summary.preview_rows %}
+                    <tr>
+                        <td>{{ row.DATE_TIME }}</td>
+                        <td>{{ row.SOURCE_KEY }}</td>
+                        <td>{{ row.IRRADIATION }}</td>
+                        <td>{{ row.AC_POWER }}</td>
+                        <td>{{ row.AMBIENT_TEMPERATURE }}</td>
+                        <td>{{ row.MODULE_TEMPERATURE }}</td>
+                        <td>{{ row.THERMAL_DELTA_C | round(2) }}</td>
+                        <td>{{ row.SKY_REGIME }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% else %}
+    <section class="card dashboard-empty">
+        <p>No analysis results loaded yet. Click <strong>Refresh / Run Pipeline</strong> above after placing the CSV datasets inside <code>data/</code>.</p>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

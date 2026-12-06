@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}REN-03 Solar Analytics{% endblock %} | TUP Manila</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand-wrap">
+            <img src="{{ url_for('static', filename='images/TUP.png') }}" alt="TUP Manila Logo">
+            <div>
+                <h1 style="margin:0; font-size:1.25rem;">Engineering Data Analytics Web Application</h1>
+                <small style="color:#cbd5e1;">Renewable Energy Systems &bull; Solar PV Cloud Cover Interference</small>
+            </div>
+        </div>
+        <span class="topic-badge">TOPIC ID: REN-03</span>
+    </header>
+
+    <nav class="main-nav">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('methodology') }}">Methodology &amp; Dataset</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}">Research Dashboard</a>
+            <div class="nav-right">
+                <span style="color:#94a3b8; font-size:0.85rem;">{{ current_user.email }}</span>
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    {{ logout_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-outline">Sign Out</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="nav-right">
+                <a href="{{ url_for('login') }}">Sign In</a>
+                <a href="{{ url_for('register') }}" class="btn" style="color:#0f172a;">Sign Up</a>
+            </div>
+        {% endif %}
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category if category in ['success','danger','warning'] else 'warning' }}">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

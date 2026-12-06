@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Signed Out{% endblock %}
+{% block content %}
+<div class="auth-stage">
+    <div class="solar-orb"></div>
+    <div class="orbit-ring"></div>
+    <div class="auth-card" style="text-align:center;">
+        <span class="topic-badge">SESSION TERMINATED</span>
+        <h2 style="margin-top:0.75rem;">You Have Signed Out</h2>
+        <p style="color:#cbd5e1; font-size:0.95rem;">
+            Your authenticated session has been closed and protected REN-03 telemetry routes are locked.
+        </p>
+        <a href="{{ url_for('login') }}" class="btn" style="margin-top:0.75rem;">Return to Sign In &rarr;</a>
+    </div>
+</div>
+{% endblock %}

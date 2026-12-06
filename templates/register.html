@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="auth-stage">
+    <div class="solar-orb" style="left:-40px; right:auto;"></div>
+    <div class="orbit-ring"></div>
+    <div class="auth-card">
+        <span class="topic-badge">NEW RESEARCHER ACCESS</span>
+        <h2 style="margin-top:0.6rem;">Create Account</h2>
+        <p style="color:#94a3b8; font-size:0.9rem;">Register credentials to unlock the REN-03 analytical workspace.</p>
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class_='form-control', placeholder='name@tup.edu.ph') }}
+                {% for err in form.email.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class_='form-control', placeholder='Minimum 6 characters') }}
+                {% for err in form.password.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {{ form.confirm_password(class_='form-control', placeholder='Re-enter password') }}
+                {% for err in form.confirm_password.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+            </div>
+            {{ form.submit(class_='btn', style='width:100%; margin-top:0.5rem;') }}
+        </form>
+        <p style="margin-top:1.1rem; font-size:0.88rem; color:#cbd5e1; text-align:center;">
+            Already registered? <a href="{{ url_for('login') }}" style="color:#fbbf24;">Sign In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
